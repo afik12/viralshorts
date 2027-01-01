@@ -1,0 +1,71 @@
+/* viral-shorts stage: 1080x1920. Everything here is optional sugar; write your own CSS in scenes.html freely. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--body);--t:0}
+#world,#flash,section{position:absolute;inset:0}
+#world{transform-origin:50% 42%}
+#flash{background:#fff;opacity:0;pointer-events:none}
+section{display:none;overflow:hidden}
+
+/* looks: pick with "look" in script.json, override any variable with "theme" */
+#stage{--bg:#0c0d12;--fg:#fff;--accent:#ffd60a;--accent2:#ff4d4d;--head:Anton;--body:Montserrat;--caps:uppercase}
+#stage[data-look=paper]{--bg:#f3ecdf;--fg:#17130d;--accent:#e5352b;--accent2:#1c5bd6;--head:"Instrument Serif";--caps:none}
+#stage[data-look=neon]{--bg:#0b0620;--fg:#f6f2ff;--accent:#b6ff3c;--accent2:#ff3ea5;--head:Montserrat}
+#stage[data-look=deep]{--bg:#03102a;--fg:#f2fbff;--accent:#5ce1ff;--accent2:#ff6b5e;--head:Anton}
+#stage[data-look=toy]{--bg:#0b1a1c;--fg:#fff;--accent:#ffc91f;--accent2:#ff5340;--head:"Lilita One";--caps:none}
+#stage[data-look=candy]{--bg:#ff5a4f;--fg:#fff;--accent:#ffe600;--accent2:#2b1a6b;--head:Montserrat}
+
+/* layout */
+.fill{position:absolute;inset:0}
+.safe{position:absolute;left:70px;right:70px;top:250px;height:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center}
+.row{display:flex;gap:40px;align-items:center;justify-content:center}
+.abs{position:absolute}
+
+/* type */
+.big{font:900 190px/1 var(--head);text-transform:var(--caps);letter-spacing:-.01em;text-wrap:balance}
+.mid{font:900 120px/1.02 var(--head);text-transform:var(--caps);text-wrap:balance}
+.stat{font:900 380px/.92 var(--head);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.small{font:700 60px/1.22 var(--body);text-wrap:balance}
+#stage:not([data-look=neon]):not([data-look=candy]) :is(.big,.mid,.stat){font-weight:400}
+.hl{color:var(--accent)} .hl2{color:var(--accent2)}
+.mark{display:inline-block;background:var(--accent);color:#111;line-height:1;text-shadow:none;padding:.06em .16em .08em;margin:.07em 0;border-radius:.1em}
+.outline{-webkit-text-stroke:16px #000;paint-order:stroke fill}
+.soft{text-shadow:0 10px 40px #0009}
+
+/* pieces */
+.card{background:#fff;color:#14141a;border-radius:46px;padding:48px 54px;box-shadow:0 34px 90px #0007}
+.chip{display:inline-block;background:var(--accent);color:#111;border-radius:99px;padding:22px 48px;font:800 60px/1.1 var(--body)}
+.bar{width:100%;height:92px;border-radius:46px;background:#ffffff24;overflow:hidden} .bar>i{display:block;height:100%;border-radius:46px;background:var(--accent)}
+.line{display:block;height:16px;border-radius:8px;background:var(--accent2)}
+.sticker{filter:drop-shadow(0 22px 26px #0006)}
+.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.clip{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(#0009,transparent 30%,transparent 55%,#000a)}
+
+/* moving backgrounds: --t is the time in seconds */
+.bg{position:absolute;inset:-4%}
+.bg.glow{background:radial-gradient(62% 36% at calc(50% + sin(var(--t)*.8)*20%) calc(36% + cos(var(--t)*.6)*8%),color-mix(in oklab,var(--accent) 46%,transparent),transparent 72%),radial-gradient(72% 36% at calc(50% - sin(var(--t)*.7)*24%) 92%,color-mix(in oklab,var(--accent2) 44%,transparent),transparent 72%)}
+.bg.grid{background-image:linear-gradient(color-mix(in oklab,var(--fg) 11%,transparent) 2px,transparent 2px),linear-gradient(90deg,color-mix(in oklab,var(--fg) 11%,transparent) 2px,transparent 2px);background-size:96px 96px;background-position:0 calc(var(--t)*46px)}
+.bg.dots{background-image:radial-gradient(color-mix(in oklab,var(--fg) 20%,transparent) 6px,transparent 7px);background-size:64px 64px;background-position:calc(var(--t)*24px) calc(var(--t)*24px)}
+.bg.rays{background:repeating-conic-gradient(from calc(var(--t)*9deg) at 50% 42%,color-mix(in oklab,var(--fg) 9%,transparent) 0 9deg,transparent 9deg 18deg)}
+.bg.stripes{background:repeating-linear-gradient(-45deg,color-mix(in oklab,var(--fg) 7%,transparent) 0 60px,transparent 60px 120px);background-position:calc(var(--t)*50px) 0;background-size:169.7px 169.7px}
+
+svg [data-in],svg [data-loop]{transform-box:fill-box;transform-origin:center}
+[data-in=grow]{transform-origin:left center} [data-in=growy]{transform-origin:center bottom}
+.w{display:inline-block}
+
+/* captions */
+#cap{position:absolute;left:70px;right:70px;text-align:center;white-space:nowrap;font:900 92px/1.12 Montserrat;color:#fff;-webkit-text-stroke:20px #000;paint-order:stroke fill;stroke-linejoin:round;text-shadow:0 10px 30px #0008;transform-origin:50% 50%}
+#cap b{display:inline-block;font-weight:900;margin:0 .01em}
+#cap b.on,#cap b.em{color:var(--accent)}
+#cap[data-style=box] b.on{color:#111;-webkit-text-stroke:0;background:var(--accent);border-radius:.16em;padding:0 .14em;margin:0 -.03em;text-shadow:none}
+#cap[data-style=plain] b.on:not(.em){color:#fff}
+#cap[data-style=pill]{font-family:"Lilita One";font-weight:400;-webkit-text-stroke:19px #1d0d08;letter-spacing:.005em}
+#cap[data-style=pill] b{font-weight:400;color:#fff;margin:0 .02em}
+#cap[data-style=pill] b.on{background:var(--accent);color:#1d0d08;-webkit-text-stroke:0;border-radius:.24em;padding:.02em .17em .06em;margin:0 -.13em;text-shadow:none;box-shadow:0 8px 22px #0006;position:relative;z-index:2}
+#cap[data-style=pill] b.on.em{background:var(--accent2);color:#fff}
+#stage[data-look=paper] #cap{color:#fff}
+
+/* guides, stills only */
+#guides{position:absolute;inset:0;display:none;font:600 26px Montserrat;color:#fff}
+#guides i{position:absolute;background:#ff003c3d;outline:2px dashed #ff003c}

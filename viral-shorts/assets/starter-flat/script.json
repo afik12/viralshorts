@@ -1,0 +1,16 @@
+{
+  "look": "ink",
+  "voice": "am_michael",
+  "speed": 1.12,
+  "music": "tense",
+  "captions": { "style": "pop", "y": 0.69 },
+  "hooks": [
+    { "id": "hook-b", "say": "How much of this will you *remember* tomorrow?" },
+    { "id": "hook-c", "say": "Reading this twice *won't* help you remember it." }
+  ],
+  "scenes": [
+    { "id": "hook", "say": "You forget half of this in *one* hour." },
+    { "id": "why", "say": "Because your brain deletes what it never uses.", "cut": "whip" },
+    { "id": "fix", "say": "So say it out loud, once, tonight.", "cut": "punch" }
+  ]
+}

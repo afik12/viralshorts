@@ -1,0 +1,57 @@
+{
+  "look": "deep",
+  "voice": "am_michael",
+  "speed": 1.1,
+  "music": "tense",
+  "captions": {
+    "style": "pop",
+    "y": 0.7
+  },
+  "hooks": [
+    {
+      "id": "hook-b",
+      "say": "This animal can swim. It really *doesn't* want to."
+    },
+    {
+      "id": "hook-c",
+      "say": "If your heart *stopped* on every swim, you'd walk too."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "say": "This animal's heart *stops* every time it swims."
+    },
+    {
+      "id": "three",
+      "say": "An octopus has *three* hearts.",
+      "cut": "whip"
+    },
+    {
+      "id": "jobs",
+      "say": "Two push blood through the gills. The third one feeds everything else.",
+      "cut": "zoom"
+    },
+    {
+      "id": "quit",
+      "say": "But the second it swims off, that main heart just... *quits.*",
+      "cut": "punch"
+    },
+    {
+      "id": "crawl",
+      "say": "Swimming wears it out so fast, it would rather *crawl.*",
+      "cut": "whip"
+    },
+    {
+      "id": "blue",
+      "say": "And the blood in those hearts? *Blue.* It runs on copper, not iron.",
+      "cut": "zoom"
+    },
+    {
+      "id": "loop",
+      "say": "So if you ever see an octopus out for a walk, remember:",
+      "cut": "punch",
+      "hold": 0.08
+    }
+  ]
+}

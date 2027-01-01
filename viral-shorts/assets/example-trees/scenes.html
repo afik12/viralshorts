@@ -1,0 +1,201 @@
+<style>
+canvas{position:absolute;inset:0}
+.top{position:absolute;left:60px;right:60px;top:245px;text-align:center}
+.loss{color:#ff7a66}
+</style>
+<script>
+const TAU = Math.PI * 2, G = id => document.getElementById(id).getContext('2d'), rn = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const off = (w, h, f) => { const k = document.createElement('canvas'); k.width = w; k.height = h; f(k.getContext('2d')); return k; };
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), back = p => 1 + 2.9 * (p - 1) ** 3 + 1.9 * (p - 1) ** 2;
+
+// ---- the galaxy, painted once from thousands of stars, then turned
+const galaxy = off(1500, 1500, c => {
+  c.translate(750, 750); c.globalCompositeOperation = 'lighter';
+  let g = c.createRadialGradient(0, 0, 0, 0, 0, 730); g.addColorStop(0, 'rgba(255,220,150,.60)'); g.addColorStop(.16, 'rgba(190,140,255,.28)'); g.addColorStop(.5, 'rgba(80,110,255,.13)'); g.addColorStop(1, 'rgba(40,60,200,0)'); c.fillStyle = g; c.fillRect(-750, -750, 1500, 1500);
+  for (let i = 0; i < 11000; i++) {
+    const r = 30 + rn(i) ** .8 * 680, q = rn(i + .3) * 2 - 1, th = (i % 2) * Math.PI + r * .0095 + Math.sign(q) * q * q * (1.5 - r / 900), s = .8 + rn(i + .7) ** 7 * 4.6, a = .3 + .65 * rn(i + .5);
+    c.fillStyle = r < 170 ? `rgba(255,${215 + 35 * rn(i + .1) | 0},${160 + 60 * rn(i + .2) | 0},${a})` : rn(i + .9) > .93 ? `rgba(255,150,200,${a})` : `rgba(${165 + 70 * rn(i + .1) | 0},${195 + 45 * rn(i + .2) | 0},255,${a})`;
+    c.beginPath(); c.arc(Math.cos(th) * r, Math.sin(th) * r, s, 0, TAU); c.fill();
+  }
+  g = c.createRadialGradient(0, 0, 0, 0, 0, 170); g.addColorStop(0, 'rgba(255,252,235,1)'); g.addColorStop(.3, 'rgba(255,226,160,.75)'); g.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = g; c.fillRect(-200, -200, 400, 400);
+});
+function spin(c, x, y, z, rot, sq = .55, tilt = -.42, a = 1) { c.save(); c.translate(x, y); c.rotate(tilt); c.scale(z, z * sq); c.rotate(rot); c.globalAlpha *= a; c.globalCompositeOperation = 'screen'; c.drawImage(galaxy, -750, -750); c.restore(); }
+function sky(c, T, low = '#12324a') {
+  const g = c.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#0b1140'); g.addColorStop(.55, '#070b26'); g.addColorStop(1, low); c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
+  for (let i = 0; i < 170; i++) { const a = .25 + .55 * Math.abs(Math.sin(T * (1 + rn(i + 5)) + i)); c.fillStyle = `rgba(${200 + 55 * rn(i)},${215 + 30 * rn(i + 1) | 0},255,${a})`; c.beginPath(); c.arc(rn(i + 2) * 1080, rn(i + 3) * 1920, 1.2 + rn(i + 4) ** 4 * 3.6, 0, TAU); c.fill(); }
+}
+function glint(c, x, y, r, a) { c.save(); c.translate(x, y); c.globalAlpha = a; c.fillStyle = '#fff6d8'; c.beginPath(); for (let i = 0; i < 8; i++) { const q = i / 8 * TAU, k = i % 2 ? r * .14 : r; c.lineTo(Math.cos(q) * k, Math.sin(q) * k); } c.fill(); c.restore(); }
+
+// ---- one pine, three greens
+const pines = [['#35c878', '#1f9657', '#0a3f2a'], ['#5be38a', '#2fae66', '#0d4a30'], ['#22a86b', '#14784b', '#07352a']].map(([a, b, o]) => off(260, 384, c => {
+  c.translate(130, 370); c.lineJoin = 'round'; c.fillStyle = '#8a5632'; c.strokeStyle = '#3b2114'; c.lineWidth = 9; c.beginPath(); c.roundRect(-17, -74, 34, 74, 5); c.stroke(); c.fill();
+  for (const [y, w, h] of [[-52, 110, 142], [-130, 91, 132], [-206, 69, 134]]) {
+    const tri = () => { c.beginPath(); c.moveTo(0, y - h); c.quadraticCurveTo(w * .4, y - h * .42, w, y); c.quadraticCurveTo(0, y + 28, -w, y); c.quadraticCurveTo(-w * .4, y - h * .42, 0, y - h); c.closePath(); };
+    tri(); c.strokeStyle = o; c.lineWidth = 13; c.stroke(); c.fillStyle = a; c.fill(); c.save(); tri(); c.clip(); c.fillStyle = b; c.beginPath(); c.moveTo(0, y - h - 9); c.quadraticCurveTo(16, y - h * .4, -8, y + 34); c.lineTo(150, y + 40); c.lineTo(150, y - h - 9); c.fill(); c.restore();
+  }
+}));
+function pine(c, x, y, h, rot = 0, k = 1, col = 0) { if (k <= 0) return; c.save(); c.translate(x, y); c.rotate(rot); c.scale(h / 340 * Math.min(k, 1.12), h / 340 * k); c.drawImage(pines[col], -130, -370); c.restore(); }
+function stump(c, x, y, h) { c.fillStyle = '#8a5632'; c.strokeStyle = '#3b2114'; c.lineWidth = 4; c.beginPath(); c.roundRect(x - h * .07, y - h * .13, h * .14, h * .15, 3); c.fill(); c.stroke(); c.fillStyle = '#e8b27a'; c.beginPath(); c.ellipse(x, y - h * .13, h * .07, h * .025, 0, 0, TAU); c.fill(); c.stroke(); }
+
+// ---- the little planet: the character of this video
+const ring = (n, seed, lo, hi) => Array.from({ length: n }, (_, i) => ({ a: i / n * TAU + (rn(i + seed) - .5) * .5 * TAU / n, h: lo + (hi - lo) * rn(i + seed + .5), col: i * 7 % 3 }));
+function planet(c, x, y, r, ang, list, T, mood = 'smile', look = [0, 0]) {
+  let g = c.createRadialGradient(x, y, r * .8, x, y, r * 2.1); g.addColorStop(0, 'rgba(120,205,255,.42)'); g.addColorStop(1, 'rgba(120,205,255,0)'); c.fillStyle = g; c.fillRect(x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4);
+  for (const t of list) { c.save(); c.translate(x, y); c.rotate(t.a + ang + Math.PI / 2); c.translate(0, -r + 10); if (t.fall) { stump(c, 0, 0, t.h); c.globalAlpha = 1 - cl((t.fall - .75) / .25); } pine(c, 0, 0, t.h, Math.sin(T * 2.2 + t.a * 7) * .035 + (t.fall || 0) ** 2 * 1.5 * (t.col ? 1 : -1), t.k ?? 1, t.col); c.restore(); }
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r * 1.1); g.addColorStop(0, '#8fe0ff'); g.addColorStop(.5, '#3a9cf0'); g.addColorStop(1, '#1b55bd'); c.fillStyle = g; c.fill(); c.clip();
+  c.translate(x, y); c.rotate(ang); c.fillStyle = '#4cc97c'; for (const [a, d, w, h, q] of [[-2.2, .86, .52, .3, .5], [-.7, .9, .46, .34, -.6], [.8, .82, .5, .26, .9], [2.4, .88, .42, .32, -.4], [3.4, .95, .3, .22, .2]]) { c.beginPath(); c.ellipse(Math.cos(a) * d * r, Math.sin(a) * d * r, w * r, h * r, q, 0, TAU); c.fill(); }
+  c.restore(); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); g = c.createRadialGradient(x - r * .4, y - r * .45, r * .7, x - r * .25, y - r * .25, r * 1.45); g.addColorStop(0, 'rgba(4,8,50,0)'); g.addColorStop(1, 'rgba(4,8,50,.62)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore();
+  c.lineWidth = r * .035; c.strokeStyle = '#0b1b4a'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+  const bl = ((T * .41 + .3) % 1) > .95 ? .12 : 1; c.save(); c.translate(x + look[0] * r * .08, y + r * .04 + look[1] * r * .08); c.fillStyle = '#081238'; c.strokeStyle = '#081238'; c.lineCap = 'round'; c.lineWidth = r * .045;
+  for (const s of [-1, 1]) { c.fillStyle = '#081238'; c.beginPath(); c.ellipse(s * r * .3, 0, r * .095, r * .125 * bl, 0, 0, TAU); c.fill(); if (bl === 1) { c.fillStyle = '#fff'; c.beginPath(); c.arc(s * r * .3 + r * .03 + look[0] * r * .02, -r * .045, r * .036, 0, TAU); c.fill(); } if (mood === 'sad') { c.beginPath(); c.moveTo(s * r * .42, -r * .2); c.lineTo(s * r * .22, -r * .28); c.stroke(); } c.fillStyle = 'rgba(255,120,140,.45)'; c.beginPath(); c.ellipse(s * r * .5, r * .17, r * .1, r * .06, 0, 0, TAU); c.fill(); }
+  c.fillStyle = '#081238'; c.beginPath(); if (mood === 'smile') { c.arc(0, r * .1, r * .13, .25, Math.PI - .25); c.stroke(); } else if (mood === 'sad') { c.arc(0, r * .33, r * .12, Math.PI + .35, -.35); c.stroke(); } else { c.ellipse(0, r * .22, r * .065, r * .085, 0, 0, TAU); c.fill(); } c.restore();
+}
+const home = ring(36, 3, 92, 150);
+function opening(c, T, t, kTree = 0, kStar = 0, bg = true) { if (bg) sky(c, T); spin(c, 540, 900, 1.0 + .07 * kStar, -.1 * t, .58, -.42, .95 + .05 * kStar); planet(c, 540, 958, 196, .12 * t, home.map(p => ({ ...p, k: 1 + .28 * kTree })), T, 'smile', [Math.sin(t) * .4, -.3]); }
+</script>
+
+<section id="hook">
+  <canvas id="c1" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big" style="font-size:178px;line-height:1.03">more <span class="hl2">trees</span><br>than <span class="hl">stars</span></div></div>
+  <i data-in="fade" data-at="word:trees" data-sfx="pop"></i><i data-in="fade" data-at="word:stars" data-sfx="ding"></i>
+</section>
+<script>scene('hook', s => {
+  const c = G('c1'), a = s.t - s.word('trees'), b = s.t - s.word('stars'), kt = a > 0 ? Math.exp(-a * 6) * Math.abs(Math.sin(a * 13 + .9)) : 0, ks = b > 0 ? Math.exp(-b * 3) : 0;
+  opening(c, s.T, s.t, kt, ks); if (b > 0) for (let i = 0; i < 10; i++) { const q = i / 10 * TAU + rn(i + 40), d = 400 + 130 * rn(i + 60); glint(c, 540 + Math.cos(q) * d, 958 + Math.sin(q) * d * .8, 24 + 46 * rn(i + 80), ks * .95); }
+});</script>
+
+<section id="stars">
+  <canvas id="c2" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="mid" data-in="rise" data-at="0.05" data-out="rise" data-out-at="word:four-0.25">the Milky Way</div></div>
+  <div class="top soft"><div class="stat hl" style="font-size:310px" data-in="zoom" data-at="word:four-0.05" data-count="0:400" data-count-dur="0.9" data-sfx="tick">400</div><div class="mid" data-in="rise" data-at="word:billion-0.05">billion stars</div></div>
+</section>
+<script>scene('stars', s => {
+  const c = G('c2'), b = s.t - s.word('four'); sky(c, s.T, '#0a0f33'); spin(c, 540, 960, .8 + .05 * s.t + (b > 0 ? .07 * Math.exp(-b * 4) : 0), -.35 * s.t, .86, -.2);
+  if (b > 0) for (let i = 0; i < 16; i++) { const q = (b * 1.6 + rn(i)) % 1; glint(c, 540 + (rn(i + 20) - .5) * 900, 960 + (rn(i + 30) - .5) * 640, 16 + 44 * rn(i + 9), Math.sin(q * Math.PI) * .9); }
+});</script>
+
+<section id="forest">
+  <canvas id="c3" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big hl2" style="font-size:215px" data-in="slam" data-at="word:three-0.18">3 trillion</div></div>
+  <i data-in="fade" data-at="0.12" data-sfx="pop"></i>
+</section>
+<script>
+const wood = []; for (let r = 0; r < 10; r++) { const z = r / 9, y = 760 + 1000 * z ** 1.25, h = 120 + 330 * z, n = Math.round(17 - 10 * z); for (let i = 0; i < n; i++) wood.push({ x: (i + .5 + (r % 2 ? .25 : -.25) + (rn(r * 31 + i) - .5) * .5) / n * 1240 - 80, y: y + rn(r * 17 + i) * 24, h: h * (.85 + .35 * rn(r * 13 + i)), col: (r + i) % 3, z }); }
+scene('forest', s => {
+  const c = G('c3'), t3 = s.word('three') - .22; sky(c, s.T, '#0f3b46'); let g = c.createRadialGradient(540, 760, 0, 540, 760, 900); g.addColorStop(0, 'rgba(91,227,138,.30)'); g.addColorStop(1, 'rgba(91,227,138,0)'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
+  g = c.createLinearGradient(0, 740, 0, 1920); g.addColorStop(0, '#1c6a4c'); g.addColorStop(1, '#0a2c26'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 790); c.quadraticCurveTo(540, 690, 1080, 790); c.lineTo(1080, 1920); c.lineTo(0, 1920); c.fill();
+  const first = back(cl((s.t - .1) / .4)), lead = { x: 540, y: 1180, h: 430, col: 1 }; let drawn = false;
+  for (const w of wood) { if (!drawn && w.y > lead.y) { pine(c, lead.x, lead.y, lead.h, Math.sin(s.T * 2) * .03, first, 1); drawn = true; } const d = Math.hypot(w.x - 540, (w.y - 1180) * .8), k = cl((s.t - t3 - d * .00062) / .32); if (k > 0) { c.save(); pine(c, w.x, w.y, w.h, Math.sin(s.T * 2 + w.x) * .025, back(k), w.col); c.restore(); } }
+});</script>
+
+<section id="ratio">
+  <canvas id="c4" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big" style="font-size:200px"><span class="hl2" data-in="zoom" data-at="word:seven-0.1" style="display:inline-block">7 trees</span></div><div class="mid" data-in="rise" data-at="word:every-0.1" style="font-size:140px">per <span class="hl">star</span></div></div>
+  <i data-in="fade" data-at="word:seven" data-sfx="pop"></i><i data-in="fade" data-at="word:seven+0.16" data-sfx="pop"></i><i data-in="fade" data-at="word:seven+0.32" data-sfx="pop"></i><i data-in="fade" data-at="word:star" data-sfx="ding"></i>
+</section>
+<script>scene('ratio', s => {
+  const c = G('c4'), t7 = s.word('seven') - .05, b = s.t - s.word('star'), k = back(cl((s.t + .12) / .3)), z = 118 * k * (1 + .05 * Math.sin(s.t * 6) + (b > 0 ? .22 * Math.exp(-b * 6) : 0)); sky(c, s.T, '#123c45');
+  let g = c.createRadialGradient(540, 790, 0, 540, 790, 420); g.addColorStop(0, 'rgba(255,212,94,.55)'); g.addColorStop(1, 'rgba(255,212,94,0)'); c.fillStyle = g; c.fillRect(0, 300, 1080, 1000);
+  c.save(); c.translate(540, 790); c.rotate(Math.sin(s.t * 2) * .1); c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + i / 10 * TAU, r = i % 2 ? z * .56 : z; c.lineTo(Math.cos(q) * r, Math.sin(q) * r); } c.closePath(); c.lineWidth = 40; c.strokeStyle = '#7a4b00'; c.stroke(); c.lineWidth = 24; c.strokeStyle = '#ffd45e'; c.stroke(); c.fillStyle = '#ffd45e'; c.fill();
+  c.fillStyle = '#4a2a00'; for (const q of [-1, 1]) { c.beginPath(); c.ellipse(q * 28, -2, 9, 13, 0, 0, TAU); c.fill(); } c.lineWidth = 7; c.lineCap = 'round'; c.strokeStyle = '#4a2a00'; c.beginPath(); c.arc(0, 14, 17, .3, Math.PI - .3); c.stroke(); c.restore();
+  g = c.createLinearGradient(0, 1180, 0, 1920); g.addColorStop(0, '#1c6a4c'); g.addColorStop(1, '#0a2c26'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 1210); c.quadraticCurveTo(540, 1170, 1080, 1210); c.lineTo(1080, 1920); c.lineTo(0, 1920); c.fill();
+  for (let i = 0; i < 7; i++) pine(c, 144 + i * 132, 1222 - 16 * Math.sin((i + .5) / 7 * Math.PI), 262 + 34 * (i % 2), Math.sin(s.T * 2.4 + i) * .04, back(cl((s.t - t7 - i * .07) / .3)), i % 3);
+});</script>
+
+<section id="gone">
+  <canvas id="c5" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="stat loss" style="font-size:272px" data-in="slam" data-at="word:twice-0.1">46%</div><div class="mid" data-in="rise" data-at="word:twice+0.18" style="font-size:118px">already gone</div></div>
+</section>
+<script>
+const full = ring(48, 11, 100, 158);
+scene('gone', s => {
+  const c = G('c5'), u = s.word('used') + .05; sky(c, s.T, '#3a1c33'); spin(c, 540, 930, .95, -.1 * s.T, .58, -.42, .35);
+  let n = 0; const list = full.map((p, i) => [[2, 7], [14, 18], [26, 31], [38, 42]].some(([a, b]) => i >= a && i <= b) ? { ...p, fall: cl((s.t - u - (n++) * .034) / .42) } : p), hurt = s.t > u + .35;
+  planet(c, 540, 984, 200, .1 * s.t, list, s.T, hurt ? 'sad' : 'wow', [Math.sin(s.t * 3) * .5, hurt ? .3 : -.4]);
+});</script>
+
+<section id="clock">
+  <canvas id="c6" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="stat loss" id="ct" style="font-size:330px">6,000</div><div class="small" style="font-size:66px;margin-top:44px">trees cut down since<br>you pressed play</div></div>
+  <i data-in="fade" data-at="0.35" data-sfx="tick"></i><i data-in="fade" data-at="0.9" data-sfx="tick"></i><i data-in="fade" data-at="1.45" data-sfx="tick"></i><i data-in="fade" data-at="2.0" data-sfx="tick"></i><i data-in="fade" data-at="word:seven" data-sfx="hit"></i>
+</section>
+<script>scene('clock', s => {
+  const c = G('c6'), n = Math.floor(475.3 * s.T); document.getElementById('ct').textContent = n.toLocaleString('en-US'); sky(c, s.T, '#43202f');
+  let g = c.createRadialGradient(540, 1230, 0, 540, 1230, 760); g.addColorStop(0, 'rgba(255,122,102,.42)'); g.addColorStop(1, 'rgba(255,122,102,0)'); c.fillStyle = g; c.fillRect(0, 400, 1080, 1400);
+  g = c.createLinearGradient(0, 1210, 0, 1920); g.addColorStop(0, '#4a3a35'); g.addColorStop(1, '#1b1220'); c.fillStyle = g; c.fillRect(0, 1222, 1080, 700);
+  for (let i = 0; i < 26; i++) { const x = 330 + i * 176 - s.t * 330; if (x < -320 || x > 1300) continue; const h = 380 + 90 * rn(i + 7), f = cl((610 - x) / 150); if (f > 0) stump(c, x, 1236, h * .9); c.save(); c.globalAlpha = 1 - cl((f - .8) / .2) * .75; pine(c, x, 1236, h, Math.sin(s.T * 3 + i) * .02 - f * f * 1.5, 1, i % 3); c.restore(); if (f > .8 && f < 1) { c.fillStyle = `rgba(255,220,190,${(1 - f) * 2.4})`; for (let j = 0; j < 7; j++) { c.beginPath(); c.arc(x - 60 - j * 44, 1226 - rn(i * 9 + j) * 60, 14 + 20 * rn(j + i), 0, TAU); c.fill(); } } }
+});</script>
+
+<section id="loop">
+  <canvas id="c7" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big" data-in="wipe" data-at="word:feel-0.1" data-out="rise" data-out-at="word:go-0.05">feel small?</div></div>
+  <div class="top soft"><div class="big hl2" style="font-size:250px" data-in="slam" data-at="word:forest-0.12" data-out="pop" data-out-at="word:because-0.1">forest</div></div>
+  <i data-in="fade" data-at="word:because" data-sfx="whoosh"></i>
+</section>
+<script>
+const grove = []; for (let i = 0; i < 30; i++) { const side = i % 2 ? 1 : -1, front = i > 19, z = rn(i + 70); grove.push(front ? { x: 540 + side * (400 + 230 * rn(i + 90)), y: 1250 + 190 * z, h: 560 + 190 * z, col: i % 3, d: .1 + rn(i + 33) * .2 } : { x: 540 + side * (150 + 500 * rn(i + 90)), y: 1130 + 60 * z, h: 330 + 170 * rn(i + 50), col: i % 3, d: rn(i + 33) * .24 }); } grove.sort((a, b) => a.y - b.y);
+function person(c, x, y, k, up, coat = '#ffb347') { c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = 'round'; c.strokeStyle = '#20264f'; c.lineWidth = 17; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 11, -52); c.lineTo(s * 13, -4); c.stroke(); } c.fillStyle = coat; c.strokeStyle = '#33190c'; c.lineWidth = 6; c.beginPath(); c.roundRect(-30, -128, 60, 84, 24); c.fill(); c.stroke(); c.lineWidth = 15; c.strokeStyle = coat; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 30, -112); c.lineTo(s * 40, -66); c.stroke(); } c.fillStyle = '#ffd9b3'; c.fillRect(-9, -136, 18, 14); c.fillStyle = '#6b3f26'; c.strokeStyle = '#33190c'; c.lineWidth = 6; c.beginPath(); c.arc(0, -154 + up * 2, 27, 0, TAU); c.fill(); c.stroke(); c.restore(); }
+function ending(s, canvas, quiz) {
+  const c = G(canvas), f = s.word('go') + .05, b = quiz ? s.word('friend') + .3 : s.word('because') - .04, two = quiz ? back(cl((s.t - s.word('ask') + .05) / .3)) : 0, u = s.ease.io(cl((s.t - b) / (s.d - b))), T = s.T; sky(c, T, '#0f3b46');
+  const pair = () => { person(c, 540 - 62 * cl(two), 1205, 1.15, 1); if (two > 0) { person(c, 616, 1205, 1.15 * two, 1, '#5be38a'); const q = back(cl((s.t - s.word('friend') + .1) / .25)); if (q > 0) { c.save(); c.translate(690, 965); c.scale(q, q); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-62, -70, 124, 116, 34); c.fill(); c.beginPath(); c.moveTo(-34, 36); c.lineTo(-58, 84); c.lineTo(4, 40); c.fill(); c.fillStyle = '#070b26'; c.font = '400 100px Anton'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, -8); c.restore(); } } };
+  if (u < 1 || quiz) { c.save(); c.globalAlpha = quiz ? 1 : 1 - u; const z = quiz ? 1 + .03 * s.t : s.lerp(1 + .03 * s.t, .32, u); c.translate(540, quiz ? 1150 : s.lerp(1150, 958, u)); c.scale(z, z); c.translate(-540, -1150);
+    spin(c, 540, 700, 1.25, -.12 * s.t, .5, -.5, 1); const g = c.createLinearGradient(0, 1100, 0, 1920); g.addColorStop(0, '#1c6a4c'); g.addColorStop(1, '#0a2c26'); c.fillStyle = g; c.beginPath(); c.moveTo(-700, 1420); c.quadraticCurveTo(540, 960, 1780, 1420); c.lineTo(1780, 2600); c.lineTo(-700, 2600); c.fill(); let shown = false;
+    for (const p of grove) { if (!shown && p.y > 1205) { pair(); shown = true; } pine(c, p.x, p.y, p.h, Math.sin(T * 1.8 + p.x) * .02, back(cl((s.t - f - p.d) / .42)), p.col); } if (!shown) pair();
+    if (s.t > f + .3) for (let i = 0; i < 22; i++) { const q = T * .7 + i; c.fillStyle = `rgba(255,226,120,${.25 + .6 * Math.abs(Math.sin(q * 2.1))})`; c.beginPath(); c.arc(540 + (rn(i) - .5) * 860 + Math.sin(q) * 30, 760 + rn(i + 9) * 520 + Math.cos(q * 1.3) * 26, 5 + 5 * rn(i + 3), 0, TAU); c.fill(); } c.restore(); }
+  if (quiz) { if (u > 0) versus(c, T, s.t - s.d, u); return; }
+  if (u > 0) { c.save(); c.globalAlpha = u; const z = s.lerp(3.2, 1, u); c.translate(540, 958); c.scale(z, z); c.translate(-540, -958); opening(c, T, s.t - s.d, 0, 0, false); c.restore(); }
+}
+scene('loop', s => ending(s, 'c7', false));</script>
+
+
+<!-- ================= version B: the mystery ================= -->
+<section id="hook-b">
+  <canvas id="c1b" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big" style="font-size:178px;line-height:1.03">what beats<br>the <span class="hl">stars?</span></div></div>
+  <i data-in="fade" data-at="word:outnumbers" data-sfx="pop"></i><i data-in="fade" data-at="word:star" data-sfx="ding"></i>
+</section>
+<script>scene('hook-b', s => {
+  const c = G('c1b'), a = s.t - s.word('outnumbers'), b = s.t - s.word('star'), ks = b > 0 ? Math.exp(-b * 3) : 0, kp = a > 0 ? Math.exp(-a * 5) : 0; sky(c, s.T); spin(c, 540, 900, 1 + .09 * ks, -.1 * s.t, .58, -.42, 1);
+  planet(c, 540, 950, 186, .12 * s.t, [], s.T, 'wow', [Math.sin(s.t * 1.6) * .6, -.7]);
+  c.font = '400 106px Anton'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  for (let i = 0; i < 11; i++) { const q = i / 11 * TAU + .3 * s.t, z = (1 + .1 * Math.sin(s.t * 5 + i * 2)) * (1 + .45 * kp); c.save(); c.translate(540 + Math.cos(q) * (256 + 14 * kp), 950 + Math.sin(q) * (256 + 14 * kp)); c.rotate(q + Math.PI / 2); c.scale(z, z); c.lineWidth = 22; c.strokeStyle = '#0a3f2a'; c.strokeText('?', 0, 0); c.fillStyle = i % 2 ? '#5be38a' : '#eafff2'; c.fillText('?', 0, 0); c.restore(); }
+  if (b > 0) for (let i = 0; i < 10; i++) { const q = i / 10 * TAU + rn(i + 40), d = 420 + 120 * rn(i + 60); glint(c, 540 + Math.cos(q) * d, 958 + Math.sin(q) * d * .8, 24 + 46 * rn(i + 80), ks * .95); }
+});</script>
+
+<!-- ================= version C: the quiz, with its own ending ================= -->
+<section id="hook-c">
+  <canvas id="c1c" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big outline" style="font-size:178px;line-height:1.03;-webkit-text-stroke-color:#070b26">more <span class="hl">stars</span><br>or <span class="hl2">trees?</span></div></div>
+  <i data-in="fade" data-at="0" data-sfx="pop"></i><i data-in="fade" data-at="word:more" data-sfx="whoosh"></i><i data-in="fade" data-at="word:or" data-sfx="whoosh"></i>
+  <i data-in="fade" data-at="end-0.46" data-sfx="hit"></i><i data-in="fade" data-at="end-0.28" data-sfx="tick"></i><i data-in="fade" data-at="end-0.12" data-sfx="tick"></i>
+</section>
+<script>
+function woods(c, T, p, lift) {
+  let g = c.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#0d2140'); g.addColorStop(.5, '#0f3b46'); g.addColorStop(1, '#0a2c26'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1920); for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(220,240,255,.45)'; c.beginPath(); c.arc(rn(i + 2) * 1080, rn(i + 3) * 760, 1 + rn(i + 4) * 1.8, 0, TAU); c.fill(); }
+  const z = .74 * (1 - .13 * p); c.save(); c.translate(830 + 95 * p, 1010); c.scale(z * (1 + .03 * lift), z * (1 + .08 * lift)); c.translate(-540, -1180); g = c.createLinearGradient(0, 740, 0, 1920); g.addColorStop(0, '#1c6a4c'); g.addColorStop(1, '#0a2c26'); c.fillStyle = g; c.fillRect(-500, 745, 2100, 2000);
+  for (const w of wood) { c.save(); c.translate(w.x, w.y); c.rotate(Math.sin(T * 2 + w.x) * .025); c.scale(w.h / 340, w.h / 340); const cut = w.z < .8 ? 339 : 384; c.drawImage(pines[w.col], 0, 0, 260, cut, -130, -370, 260, cut); c.restore(); } // back rows without trunks, which would show as brown specks
+  c.restore(); g = c.createLinearGradient(0, 1500, 0, 1920); g.addColorStop(0, 'rgba(7,20,30,0)'); g.addColorStop(1, 'rgba(7,20,30,.75)'); c.fillStyle = g; c.fillRect(0, 1500, 1080, 420);
+}
+function tag(c, words, x, y, col, z) { c.save(); c.translate(x, y); c.scale(z, z); c.font = '400 100px Anton'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 20; c.strokeStyle = '#050816'; c.strokeText(words, 0, 0); c.fillStyle = col; c.fillText(words, 0, 0); c.restore(); }
+// p pulls the dividing line: 1 = the stars take over, -1 = the trees do; open 0..1 brings the halves in from the sides
+function versus(c, T, t, open = 1, p = 0, left = 0, right = 0, badge = 0) {
+  const gap = (1 - open) * 660, x = 175 * p, win = Math.max(0, p), lose = Math.max(0, -p);
+  c.save(); c.translate(-gap, 0); c.beginPath(); c.moveTo(-10, -10); c.lineTo(600 + x, -10); c.lineTo(480 + x, 1930); c.lineTo(-10, 1930); c.clip(); sky(c, T, '#0a0f33'); spin(c, 262 + 92 * p, 850, .66 * (1 + .27 * p + .08 * left), -.3 * t, .95, -.2); if (left > .02) for (let i = 0; i < 9; i++) glint(c, 60 + rn(i + 4) * 600, 640 + rn(i + 14) * 440, 60 * left * (.5 + rn(i)), left); tag(c, 'OUR GALAXY', 274 + 60 * win - 98 * lose, 1168, '#ffd45e', 1 + .1 * win - .34 * lose + .07 * left); c.restore();
+  c.save(); c.translate(gap, 0); c.beginPath(); c.moveTo(600 + x, -10); c.lineTo(1090, -10); c.lineTo(1090, 1930); c.lineTo(480 + x, 1930); c.clip(); woods(c, T, p, right); tag(c, 'EARTH', 748 + 92 * win - 90 * lose, 1168, '#dcffe8', 1 - .2 * win + .32 * lose + .1 * right); c.restore();
+  for (const [w, k] of [[30, '#070b26'], [14, '#fff']]) { c.lineWidth = w; c.strokeStyle = k; for (const q of open < 1 ? [-gap, gap] : [0]) { c.beginPath(); c.moveTo(600 + x + q, -10); c.lineTo(480 + x + q, 1930); c.stroke(); } }
+  const z = back(cl((open - .82) / .18)) * (1 + .32 * badge); if (z > 0) { c.save(); c.translate(545 + x, 862); c.rotate(Math.sin(T * 5) * .06 + .12 * p); c.scale(z, z); c.fillStyle = '#ff7a66'; c.strokeStyle = '#fff'; c.lineWidth = 11; c.beginPath(); c.arc(0, 0, 84, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.font = '400 92px Anton'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('VS', 0, 4); c.restore(); }
+}
+scene('hook-c', s => {
+  const hit = k => { const a = s.t - k; return a > 0 ? Math.exp(-a * 5) : 0; }, go = (k, d) => back(cl((s.t - k) / d)), end = s.d - .5;
+  const p = go(s.word('more'), .34) - 2 * go(s.word('or') - .05, .36) + go(end, .3);
+  versus(G('c1c'), s.T, s.t, 1, p, hit(s.word('stars')), hit(s.word('trees')), Math.max(s.t < end ? .7 * Math.exp(-s.t * 6) : 0, hit(end + .06)));
+});
+</script>
+<section id="loop-c">
+  <canvas id="c7c" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big" data-in="wipe" data-at="word:feel-0.1" data-out="rise" data-out-at="word:go-0.05">feel small?</div></div>
+  <div class="top soft"><div class="big hl2" style="font-size:250px" data-in="slam" data-at="word:forest-0.12" data-out="pop" data-out-at="word:then-0.02">forest</div></div>
+  <div class="top soft" data-in="fade" data-dur="0.12" data-at="end-0.2"><div class="big outline" style="font-size:178px;line-height:1.03;-webkit-text-stroke-color:#070b26">more <span class="hl">stars</span><br>or <span class="hl2">trees?</span></div></div>
+  <i data-in="fade" data-at="word:ask" data-sfx="pop"></i><i data-in="fade" data-at="word:friend+0.25" data-sfx="whoosh"></i>
+</section>
+<script>scene('loop-c', s => ending(s, 'c7c', true));</script>

@@ -1,0 +1,76 @@
+{
+  "voice": "am_puck",
+  "speed": 1.05,
+  "music": {
+    "mood": "sneaky",
+    "change": {
+      "night": "wonder"
+    },
+    "db": -15
+  },
+  "captions": {
+    "style": "pill",
+    "y": 0.7
+  },
+  "hooks": [
+    {
+      "id": "hook-b",
+      "say": "This cracker sold for the price of a *car.*"
+    },
+    {
+      "id": "hook-c",
+      "say": "Eat this cracker, and you owe someone [$23,000.|twenty-three thousand dollars.]"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "say": "Why did someone pay [$23,000|twenty-three thousand dollars] for this *cracker?*"
+    },
+    {
+      "id": "cookie",
+      "say": "I'm a cookie. I took that *personally.*",
+      "hold": 0.35
+    },
+    {
+      "id": "recipe",
+      "say": "It's just flour and water. No chocolate. No sugar. *Nothing.*",
+      "cut": "whip",
+      "hold": 0.35
+    },
+    {
+      "id": "stale",
+      "say": "And it went stale in [1912.|nineteen twelve.]",
+      "cut": "punch",
+      "hold": 0.5
+    },
+    {
+      "id": "honeymoon",
+      "say": "A man on his *honeymoon* saved it in an envelope. Not for the taste.",
+      "cut": "whip",
+      "hold": 0.35
+    },
+    {
+      "id": "night",
+      "say": "Because one night in April, his ship got a call for *help.*",
+      "cut": "up",
+      "hold": 0.25
+    },
+    {
+      "id": "ice",
+      "say": "It raced through the ice. And at sunrise it found... *lifeboats.*",
+      "hold": 0.5
+    },
+    {
+      "id": "answer",
+      "say": "This cracker was in one. It's from the *Titanic.*",
+      "hold": 0.7
+    },
+    {
+      "id": "loop",
+      "say": "So before you throw out an old cracker, ask yourself:",
+      "cut": "zoom",
+      "hold": 0.05
+    }
+  ]
+}

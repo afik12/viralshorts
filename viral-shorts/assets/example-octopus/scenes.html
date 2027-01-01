@@ -1,0 +1,165 @@
+<style>
+canvas{position:absolute;inset:0}
+.top{position:absolute;left:60px;right:60px;top:240px;text-align:center}
+.tile{width:330px;height:380px;border-radius:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 34px 80px #0008}
+.tile b{font:400 190px/1 Anton}.tile span{font:800 46px/1 Montserrat}
+.tg{position:absolute;left:300px;top:640px;width:480px;height:220px;border-radius:110px;box-shadow:inset 0 10px 30px #0008,0 30px 70px #0008}
+.tg i{position:absolute;top:18px;width:184px;height:184px;border-radius:50%;background:#fff;box-shadow:0 14px 30px #0007}
+.lab{position:absolute;font:400 104px/1 Anton;top:58px;letter-spacing:.02em}
+</style>
+<script>
+const TAU = Math.PI * 2, G = id => document.getElementById(id).getContext('2d');
+function water(c, t, floor) {
+  const g = c.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#0d4d86'); g.addColorStop(.45, '#06285c'); g.addColorStop(1, '#020a20'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
+  c.save(); c.globalCompositeOperation = 'screen';
+  for (let i = 0; i < 6; i++) { const x = 100 + i * 190 + Math.sin(t * .6 + i * 2) * 50, w = 70 + 40 * Math.sin(t * .8 + i); const r = c.createLinearGradient(0, 0, 0, 1300); r.addColorStop(0, 'rgba(120,220,255,.20)'); r.addColorStop(1, 'rgba(120,220,255,0)'); c.fillStyle = r; c.beginPath(); c.moveTo(x - w * .4, -20); c.lineTo(x + w * .4, -20); c.lineTo(x + w * 2.4 - 200, 1300); c.lineTo(x - w * 1.6 - 200, 1300); c.fill(); }
+  c.restore();
+  if (floor) { const s = c.createLinearGradient(0, floor, 0, 1920); s.addColorStop(0, '#2f6d86'); s.addColorStop(.25, '#174660'); s.addColorStop(1, '#071a30'); c.fillStyle = s; c.beginPath(); c.moveTo(0, floor + 20); for (let x = 0; x <= 1080; x += 30) c.lineTo(x, floor + 16 * Math.sin((x + floorX) * .008) + 8 * Math.sin((x + floorX) * .021)); c.lineTo(1080, 1920); c.lineTo(0, 1920); c.fill(); }
+}
+let floorX = 0;
+function bubbles(c, t, n = 22, v = 170) { for (let i = 0; i < n; i++) { const a = Math.sin(i * 91.7) * .5 + .5, b = Math.sin(i * 37.3 + 2) * .5 + .5, y = 1980 - ((t * (v + 130 * b) + a * 2000) % 2060), x = a * 1080 + Math.sin(t * 2 + i) * 18, r = 5 + 17 * b; c.strokeStyle = `rgba(190,240,255,${.22 + .3 * b})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(x - r * .35, y - r * .35, r * .2, 0, TAU); c.fill(); } }
+function heartPath(c, s) { c.beginPath(); c.moveTo(0, s * .34); c.bezierCurveTo(-s * .1, s * .2, -s * .55, -s * .02, -s * .5, -s * .3); c.bezierCurveTo(-s * .45, -s * .56, -s * .12, -s * .56, 0, -s * .28); c.bezierCurveTo(s * .12, -s * .56, s * .45, -s * .56, s * .5, -s * .3); c.bezierCurveTo(s * .55, -s * .02, s * .1, s * .2, 0, s * .34); c.closePath(); }
+const beat = (t, bpm = 84) => { const k = ((t * bpm / 60) % 1 + 1) % 1; return Math.exp(-k * 10) + (k > .26 ? .55 * Math.exp(-(k - .26) * 12) : 0); };
+function heart(c, x, y, s, t, on = 1, col = '#ff3b5c') {
+  const k = 1 + .17 * beat(t) * on; c.save(); c.translate(x, y); c.scale(k, k);
+  if (on > .1) { const g = c.createRadialGradient(0, -s * .1, 0, 0, -s * .1, s * 1.25); g.addColorStop(0, `rgba(255,80,110,${.6 * on})`); g.addColorStop(1, 'rgba(255,80,110,0)'); c.fillStyle = g; c.fillRect(-s * 1.4, -s * 1.5, s * 2.8, s * 2.8); }
+  heartPath(c, s); c.fillStyle = on > .5 ? col : '#75839a'; c.fill(); c.lineWidth = s * .06; c.strokeStyle = on > .5 ? '#ffd3da' : '#c4cede'; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-s * .24, -s * .3, s * .1, s * .15, .6, 0, TAU); c.fill(); c.restore();
+}
+function arm(c, x, y, a0, L, w0, curl, t, ph, wave, cups = 1) {
+  const N = 34, P = []; let px = x, py = y;
+  for (let i = 0; i <= N; i++) { const u = i / N, a = a0 + curl * u * u + wave * Math.sin(t * 3.4 - u * 5.2 + ph) * u; P.push([px, py, w0 * (1 - u) ** .8 + 4, a]); px += Math.cos(a) * L / N; py += Math.sin(a) * L / N; }
+  c.lineCap = 'round';
+  const pass = (add, k, col, off) => { c.strokeStyle = col; for (let i = 1; i <= N; i++) { const p = P[i - 1], q = P[i], ox = -Math.sin(q[3]) * q[2] * off, oy = Math.cos(q[3]) * q[2] * off; c.lineWidth = q[2] * 2 * k + add; c.beginPath(); c.moveTo(p[0] + ox, p[1] + oy); c.lineTo(q[0] + ox, q[1] + oy); c.stroke(); } };
+  pass(12, 1, '#5a1030', 0); pass(0, 1, '#ee5148', 0); pass(0, .42, '#ff8d63', -.42 * cups);
+  for (let i = 5; i < N - 2; i += 2) { const q = P[i], r = q[2] * .3; c.fillStyle = '#ffd9c9'; c.beginPath(); c.arc(q[0] - Math.sin(q[3]) * q[2] * .5 * cups, q[1] + Math.cos(q[3]) * q[2] * .5 * cups, r, 0, TAU); c.fill(); c.fillStyle = '#c23a4a'; c.beginPath(); c.arc(q[0] - Math.sin(q[3]) * q[2] * .5 * cups, q[1] + Math.cos(q[3]) * q[2] * .5 * cups, r * .42, 0, TAU); c.fill(); }
+}
+function octo(c, o) {
+  const { t, pose } = o, sq = .5 + .5 * Math.cos(t * TAU * .95); c.save(); c.translate(o.x, o.y); c.rotate(o.tilt || 0); c.scale(o.s, o.s); c.globalAlpha = o.alpha ?? 1;
+  const order = [0, 7, 1, 6, 2, 5, 3, 4];
+  for (const i of order) {
+    const k = (i - 3.5) / 3.5, side = k < 0 ? -1 : 1;
+    if (pose === 'swim') arm(c, k * 88, 84, Math.PI / 2 - k * (.28 + .62 * sq), 430 + 40 * (1 - Math.abs(k)), 31, k * .75 * sq, t, i * .5, .2, side);
+    else { const lift = Math.sin(t * 4.2 + i * 1.7); arm(c, k * 96, 92, Math.PI / 2 - k * 1.28 + (pose === 'crawl' ? lift * .1 : 0), 350 + 70 * Math.abs(k), 33, -k * (1.5 + .3 * lift), t, i * 1.3, .3, side); }
+  }
+  const w = 1 + (pose === 'swim' ? .09 * (sq - .5) : .02 * Math.sin(t * 3)), h = 2 - w; c.save(); c.scale(w, h);
+  c.beginPath(); c.moveTo(-104, 96); c.bezierCurveTo(-128, 30, -190, -70, -168, -190); c.bezierCurveTo(-146, -318, -58, -352, 0, -352); c.bezierCurveTo(58, -352, 146, -318, 168, -190); c.bezierCurveTo(190, -70, 128, 30, 104, 96); c.bezierCurveTo(60, 136, -60, 136, -104, 96); c.closePath();
+  const g = c.createRadialGradient(-60, -230, 20, 0, -120, 330); g.addColorStop(0, '#ffb07a'); g.addColorStop(.4, '#ff6f55'); g.addColorStop(1, '#c4304c');
+  c.lineWidth = 12; c.strokeStyle = '#5a1030'; c.stroke(); c.fillStyle = g; c.fill();
+  c.fillStyle = 'rgba(255,220,180,.4)'; for (const [x, y, r] of [[70, -250, 22], [104, -190, 14], [38, -296, 12], [-112, -120, 13], [96, -120, 10], [-70, -302, 9]]) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(-84, -240, 20, 54, .45, 0, TAU); c.fill();
+  if (o.xray) { c.fillStyle = `rgba(4,16,46,${.62 * o.xray})`; c.beginPath(); c.ellipse(0, -160, 146, 138, 0, 0, TAU); c.fill(); c.lineWidth = 5; c.strokeStyle = `rgba(92,225,255,${.9 * o.xray})`; c.setLineDash([16, 14]); c.lineDashOffset = -t * 40; c.stroke(); c.setLineDash([]); }
+  for (const q of o.hearts || []) heart(c, q.x, q.y, q.s, t, q.on);
+  const bl = ((t * .37 + .8) % 1) > .955 ? .12 : 1, lid = o.tired || 0;
+  for (const s of [-1, 1]) { c.save(); c.translate(s * 58, 40); c.fillStyle = '#5a1030'; c.beginPath(); c.ellipse(0, 0, 50, 52 * bl + 2, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(0, 0, 42, 44 * bl, 0, 0, TAU); c.fillStyle = '#fffdf3'; c.fill(); c.clip(); c.fillStyle = '#16060f'; c.beginPath(); c.roundRect(-25 + (o.look || 0) * 12, -12 + (o.lookY || 0) * 12, 50, 26, 13); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-8 + (o.look || 0) * 12, -5 + (o.lookY || 0) * 12, 6, 0, TAU); c.fill(); if (lid) { c.fillStyle = '#e04a4c'; c.fillRect(-60, -60, 120, 60 * lid + 12); } c.restore(); }
+  c.restore(); if (o.after) o.after(c); c.restore();
+}
+const pulse = p => { const g = (m, s) => Math.exp(-(((p - m) / s) ** 2)); return .14 * g(.12, .03) - .16 * g(.215, .012) + g(.25, .016) - .34 * g(.29, .016) + .2 * g(.46, .04); };
+function ecg(c, y, t, flat, col, amp = 190) {
+  c.save(); c.lineJoin = 'round'; for (const [w, a] of [[34, .18], [10, 1]]) { c.lineWidth = w; c.globalAlpha = a; c.strokeStyle = col; c.beginPath(); for (let x = 0; x <= 1080; x += 3) { const u = t - (1080 - x) / 620, v = u > flat ? 0 : pulse(((u * 1.4) % 1 + 1) % 1); c.lineTo(x, y - v * amp); } c.stroke(); } c.globalAlpha = 1; c.fillStyle = '#fff'; c.beginPath(); c.arc(1076, y - (t > flat ? 0 : pulse(((t * 1.4) % 1 + 1) % 1)) * amp, 16, 0, TAU); c.fill(); c.restore();
+}
+</script>
+
+<section id="hook">
+  <canvas id="c1" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big" style="font-size:176px;line-height:1.02">its heart <span class="hl2" id="st">stops</span></div></div>
+  <i data-at="word:stops" data-in="fade" data-sfx="stop"></i><i data-at="0" data-in="fade" data-sfx="heart"></i><i data-at="0.7" data-in="fade" data-sfx="heart"></i>
+</section>
+<script>function hero(s, canvas, title, word) {
+  const c = G(canvas), off = s.word(word), on = s.t < off ? 1 : 0, k = s.clamp((s.t - off) / .35), w = document.getElementById(title);
+  water(c, s.T); bubbles(c, s.T, 26, 260); ecg(c, 1205, s.t + 2, off + 2, on ? '#ff5a72' : '#9fb0c8', 150);
+  octo(c, { x: 540, y: 978 - 10 * s.t, s: .98 + .03 * k, t: s.T + .25, pose: 'swim', xray: 1, hearts: [{ x: 0, y: -150, s: 165, on }], look: Math.sin(s.t * 1.4) * .5, lookY: on ? 0 : -.5 });
+  w.style.display = 'inline-block'; w.style.scale = 1 + .22 * Math.exp(-Math.max(0, s.t - off) * 9) * (s.t >= off);
+}
+scene('hook', s => hero(s, 'c1', 'st', 'stops'));</script>
+
+<!-- two other hooks over the same video: "hooks" in script.json -->
+<section id="hook-b">
+  <canvas id="c1b" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big" style="font-size:176px;line-height:1.02">don't <span class="hl2" id="stb">swim</span></div></div>
+  <i data-at="word:doesn't" data-in="fade" data-sfx="stop"></i><i data-at="0" data-in="fade" data-sfx="heart"></i>
+</section>
+<script>scene('hook-b', s => hero(s, 'c1b', 'stb', "doesn't"));</script>
+<section id="hook-c">
+  <canvas id="c1c" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big" style="font-size:176px;line-height:1.02">you'd <span class="hl" id="stc">walk</span> too</div></div>
+  <i data-at="word:stopped" data-in="fade" data-sfx="stop"></i><i data-at="0" data-in="fade" data-sfx="heart"></i>
+</section>
+<script>scene('hook-c', s => hero(s, 'c1c', 'stc', 'stopped'));</script>
+
+<section id="three">
+  <canvas id="c2" width="1080" height="1920"></canvas>
+  <div class="top soft row" style="gap:30px"><div class="stat hl" style="font-size:330px" data-in="slam" data-at="word:three-0.12">3</div><div class="big" data-in="left" data-at="word:hearts">hearts</div></div>
+</section>
+<script>scene('three', s => {
+  const c = G('c2'), a = s.word('three'), pop = d => s.ease.back(s.clamp((s.t - a - d) / .3)); water(c, s.T); bubbles(c, s.T, 16);
+  const H = [[0, -128, 150, 0], [-88, -206, 96, .16], [88, -206, 96, .3]].filter(h => s.t > a + h[3]).map(h => ({ x: h[0], y: h[1], s: h[2] * pop(h[3]), on: 1 }));
+  octo(c, { x: 540, y: 1018, s: 1.32, t: s.T, pose: 'front', xray: s.clamp((s.t - a + .25) / .25), hearts: H });
+});</script>
+
+<section id="jobs">
+  <canvas id="c3" width="1080" height="1920"></canvas>
+  <div class="chip abs" style="left:118px;top:1040px;background:#5ce1ff" data-in="pop" data-at="word:gills" data-sfx="pop">gills</div>
+  <div class="chip abs" style="left:716px;top:1040px;background:#5ce1ff" data-in="pop" data-at="word:gills+0.08">gills</div>
+  <div class="top soft"><div class="mid" data-in="rise" data-at="word:everything" style="font-size:150px">whole body</div></div>
+</section>
+<script>scene('jobs', s => {
+  const c = G('c3'), two = s.t < s.word('third') - .1, k = s.clamp((s.t - s.word('third') + .1) / .3), T = s.T; water(c, T); bubbles(c, T, 12); c.save(); c.translate(0, 36);
+  const flow = (pts, n, col, r) => { for (let i = 0; i < n; i++) { const u = ((T * .75 + i / n) % 1), m = 1 - u, [a, b, d] = pts, x = m * m * a[0] + 2 * m * u * b[0] + u * u * d[0], y = m * m * a[1] + 2 * m * u * b[1] + u * u * d[1]; c.globalAlpha = Math.sin(u * Math.PI); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } c.globalAlpha = 1; };
+  for (const q of [-1, 1]) { c.save(); c.globalAlpha = two ? 1 : 1 - .6 * k; for (let i = 0; i < 7; i++) { c.strokeStyle = `hsl(192 100% ${62 + 6 * Math.sin(T * 5 - i)}%)`; c.lineWidth = 15; c.lineCap = 'round'; c.beginPath(); const x = 540 + q * (225 + i * 36), y = 800 + Math.abs(i - 3) * 9; c.moveTo(x, y); c.quadraticCurveTo(x + q * 26, y + 80, x + q * 4, y + 160 - Math.abs(i - 3) * 14); c.stroke(); } c.restore();
+    if (two) flow([[540 + q * 330, 600], [540 + q * 420, 720], [540 + q * 330, 900]], 9, '#7fe9ff', 15); }
+  if (k > 0) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .2; flow([[540, 640], [540 + Math.cos(a) * 260, 640 + Math.sin(a) * 200], [540 + Math.cos(a) * 560 * k, 640 + Math.sin(a) * 540 * k]], 5, '#7fe9ff', 13); }
+  c.globalAlpha = two ? 1 : 1 - .55 * k; for (const q of [-1, 1]) heart(c, 540 + q * 330, 560, 210 * s.ease.back(s.clamp(s.t / .3)), T + .1 * q, 1); c.globalAlpha = 1;
+  c.globalAlpha = s.lerp(.38, 1, k); heart(c, 540, 640, s.lerp(230, 420, s.ease.back(k)), T, 1); c.restore();
+});</script>
+
+<section id="quit">
+  <canvas id="c4" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="mid" style="font-size:138px">main heart</div></div>
+  <div class="tg" id="tg"><span class="lab" id="tl" style="left:74px;color:#fff">on</span><i id="tk"></i></div>
+  <i data-at="word:quits" data-in="fade" data-sfx="stop click"></i><i data-at="word:swims" data-in="fade" data-sfx="whoosh"></i>
+</section>
+<script>scene('quit', s => {
+  const c = G('c4'), q = s.word('quits'), k = s.ease.out(s.clamp((s.t - q) / .14)), sw = s.word('swims') - .1, u = s.clamp((s.t - sw) / 1.35), $ = i => document.getElementById(i);
+  water(c, s.T); bubbles(c, s.T, 34, 420); ecg(c, 1100, s.t + 2, q + 2, k > .5 ? '#9fb0c8' : '#ff5a72', 130);
+  if (s.t > sw) octo(c, { x: s.lerp(150, 1330, u), y: s.lerp(1700, -60, u ** 1.25), s: .74, t: s.T * 1.5, tilt: .55, pose: 'swim', look: .6, lookY: -.4 });
+  if (s.t <= sw) octo(c, { x: 150, y: 1700, s: .74, t: s.T, tilt: .2, pose: 'swim', look: .6 });
+  $('tg').style.background = k > .5 ? '#56657d' : '#25d366'; $('tk').style.left = s.lerp(278, 18, k) + 'px'; $('tl').textContent = k > .5 ? 'OFF' : 'ON'; $('tl').style.left = k > .5 ? '262px' : '92px';
+  $('tg').style.scale = 1 + .16 * Math.exp(-Math.max(0, s.t - q) * 10) * (s.t >= q);
+});</script>
+
+<section id="crawl">
+  <canvas id="c5" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="big" style="opacity:.95;position:relative;display:inline-block">swim<i class="line" style="position:absolute;left:-20px;right:-20px;top:52%;height:26px;rotate:-6deg" data-in="grow" data-at="word:fast" data-dur=".25" data-sfx="hit"></i></div><br><div class="big hl" style="font-size:230px" data-in="slam" data-at="word:crawl-0.15">crawl</div></div>
+</section>
+<script>scene('crawl', s => {
+  const c = G('c5'); floorX = s.t * 150; water(c, s.T, 1290); bubbles(c, s.T, 9, 70); c.fillStyle = '#0006'; c.beginPath(); c.ellipse(540, 1330, 380, 40, 0, 0, TAU); c.fill();
+  for (let i = 0; i < 9; i++) { const x = 1200 - ((floorX + i * 170) % 1400), y = 1345 + (i * 53 % 120); c.fillStyle = i % 3 ? '#3b8298' : '#ff8d6e'; c.beginPath(); c.ellipse(x, y, 26 + i % 4 * 9, 14 + i % 3 * 5, 0, 0, TAU); c.fill(); }
+  octo(c, { x: 540 + Math.sin(s.t * 2.1) * 26, y: 1036 + Math.abs(Math.sin(s.t * 4.2)) * -16, s: .98, t: s.T, pose: 'crawl', tilt: Math.sin(s.t * 2.1) * .06, tired: s.clamp(1 - s.t / 2.2) * .9, look: .8 });
+});</script>
+
+<section id="blue">
+  <canvas id="c6" width="1080" height="1920"></canvas>
+  <div class="abs row" style="left:0;right:0;top:850px;gap:70px">
+    <div class="tile" style="background:#ff9f5a;color:#3a1500" data-in="left" data-at="word:copper-0.1" data-sfx="ding"><b>Cu</b><span>copper</span></div>
+    <div class="tile" style="background:#8794a8;color:#1b2432;position:relative" data-in="right" data-at="word:iron-0.15" data-sfx="pop"><b>Fe</b><span>iron</span><i class="line" style="position:absolute;left:16px;width:360px;top:278px;height:24px;rotate:-34deg" data-in="grow" data-at="word:iron+0.15" data-dur=".2"></i></div>
+  </div>
+</section>
+<script>scene('blue', s => {
+  const c = G('c6'), b = s.word('blue'), k = s.ease.out(s.clamp((s.t - b) / .4)), up = s.ease.io(s.clamp((s.t - s.word('copper') + .5) / .45)); water(c, s.T); bubbles(c, s.T, 12);
+  const y = s.lerp(760, 540, up), z = s.lerp(1, .62, up) * (1 + .1 * beat(s.T) + .2 * Math.exp(-Math.max(0, s.t - b) * 8) * (s.t >= b)); c.save(); c.translate(540, y); c.scale(z, z);
+  const g = c.createRadialGradient(0, 60, 0, 0, 60, 560); g.addColorStop(0, k > .5 ? 'rgba(40,130,255,.75)' : 'rgba(255,50,80,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-600, -560, 1200, 1200);
+  const drop = () => { c.beginPath(); c.moveTo(0, -400); c.bezierCurveTo(60, -260, 280, -40, 280, 120); c.arc(0, 120, 280, 0, Math.PI); c.bezierCurveTo(-280, -40, -60, -260, 0, -400); c.closePath(); };
+  drop(); c.fillStyle = '#ff2f52'; c.fill(); c.save(); drop(); c.clip(); c.fillStyle = '#2b7bff'; const lv = s.lerp(420, -420, k); c.beginPath(); c.moveTo(-320, 420); for (let x = -320; x <= 320; x += 20) c.lineTo(x, lv + 16 * Math.sin(x * .02 + s.T * 8)); c.lineTo(320, 420); c.fill(); c.restore();
+  drop(); c.lineWidth = 14; c.strokeStyle = k > .5 ? '#bfe0ff' : '#ffc2cc'; c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-130, 90, 40, 92, .35, 0, TAU); c.fill(); c.restore();
+});</script>
+
+<section id="loop">
+  <canvas id="c7" width="1080" height="1920"></canvas>
+  <div class="top soft"><div class="mid" data-in="words" style="font-size:150px">out for a walk</div></div>
+</section>
+<script>scene('loop', s => {
+  const c = G('c7'), j = s.word('remember'), u = s.ease.io(s.clamp((s.t - j) / (s.d - j))); floorX = s.t * 190; water(c, s.T, s.lerp(1290, 2300, u)); bubbles(c, s.T, 9 + 20 * u, 70 + 190 * u); if (u < .3) { c.fillStyle = `rgba(0,0,0,${.4 * (1 - u * 3)})`; c.beginPath(); c.ellipse(540, 1330, 380, 40, 0, 0, TAU); c.fill(); }
+  const hat = c => { c.save(); c.translate(24, -330 - u * 420); c.rotate(.16 + u * 1.4); c.globalAlpha = 1 - u; c.fillStyle = '#15131c'; c.beginPath(); c.ellipse(0, 0, 128, 22, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(-80, 0); c.bezierCurveTo(-86, -122, 86, -122, 80, 0); c.fill(); c.fillStyle = '#ff5a72'; c.fillRect(-81, -30, 162, 24); c.restore(); };
+  octo(c, { x: 540 + Math.sin(s.t * 2.1) * 26 * (1 - u), y: s.lerp(1020, 860, u) - Math.abs(Math.sin(s.t * 4.2)) * 16 * (1 - u), s: s.lerp(.98, 1.02, u), t: s.T, pose: u > .35 ? 'swim' : 'crawl', tilt: Math.sin(s.t * 2.1) * .07 * (1 - u), look: .7 * (1 - u), after: hat });
+});</script>

@@ -1,0 +1,73 @@
+{
+  "look": "deep",
+  "theme": {
+    "bg": "#070b26",
+    "accent": "#ffd45e",
+    "accent2": "#5be38a"
+  },
+  "voice": "af_heart",
+  "speed": 1.12,
+  "music": {
+    "mood": "epic",
+    "db": -16
+  },
+  "captions": {
+    "style": "pop",
+    "y": 0.7
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "say": "Earth has more *trees* than our galaxy has *stars.*"
+    },
+    {
+      "id": "stars",
+      "say": "The Milky Way? Up to *four hundred billion* stars.",
+      "cut": "zoom"
+    },
+    {
+      "id": "forest",
+      "say": "Trees on Earth? *Three trillion.*",
+      "cut": "up"
+    },
+    {
+      "id": "ratio",
+      "say": "That's more than *seven* trees for every star.",
+      "cut": "punch"
+    },
+    {
+      "id": "gone",
+      "say": "But there used to be nearly *twice* as many.",
+      "cut": "whip"
+    },
+    {
+      "id": "clock",
+      "say": "Since this video started, we've cut down more than *seven thousand.*",
+      "cut": "punch",
+      "clock": true
+    },
+    {
+      "id": "loop",
+      "say": "So when the stars make you feel small, go stand in a *forest.* Because...",
+      "cut": "up",
+      "hold": 0.05
+    }
+  ],
+  "hooks": [
+    {
+      "id": "hook-b",
+      "say": "Something on Earth *outnumbers* every star in our galaxy."
+    },
+    {
+      "id": "hook-c",
+      "say": "Are there more *stars* in our galaxy, or *trees* on Earth?",
+      "hold": 0.5,
+      "last": {
+        "id": "loop-c",
+        "say": "So when the stars make you feel small, go stand in a *forest.* Then ask a friend:",
+        "cut": "up",
+        "hold": 0.46
+      }
+    }
+  ]
+}

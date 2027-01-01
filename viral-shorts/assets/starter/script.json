@@ -1,0 +1,15 @@
+{
+  "voice": "am_puck",
+  "speed": 1.05,
+  "music": "sneaky",
+  "captions": { "style": "pill", "y": 0.7 },
+  "hooks": [
+    { "id": "hook-b", "say": "How much of this will you *remember* tomorrow?" },
+    { "id": "hook-c", "say": "Your brain is about to throw this *away.*" }
+  ],
+  "scenes": [
+    { "id": "hook", "say": "Why do you forget half of this in *one hour?*" },
+    { "id": "why", "say": "Because your brain throws out what it never uses.", "cut": "whip" },
+    { "id": "fix", "say": "So say it out loud, once. Then ask yourself:", "hold": 0.05 }
+  ]
+}
